@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Puzzle Game</title>
+
+<style>
+body{
+    margin:0;
+    background:linear-gradient(135deg,#3a1c71,#d76d77,#ffaf7b);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    height:100vh;
+    font-family:sans-serif;
+    color:white;
+    text-align:center;
+}
+
+.container{
+    background:rgba(0,0,0,0.4);
+    padding:30px;
+    border-radius:15px;
+    width:90%;
+    max-width:400px;
+}
+
+.question{
+    font-size:28px;
+    margin:20px 0;
+}
+
+input{
+    padding:8px;
+    width:120px;
+    font-size:18px;
+    text-align:center;
+    border:none;
+    border-radius:8px;
+}
+
+button{
+    padding:8px 15px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    background:cyan;
+    cursor:pointer;
+}
+
+.stats{
+    margin-top:15px;
+}
+
+.gameover{
+    margin-top:15px;
+    font-size:22px;
+    color:yellow;
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🧮 Math Challenge</h2>
+
+    <div class="question" id="question"></div>
+
+    <input type="number" id="answer" placeholder="Your Answer">
+    <br>
+    <button id="submitBtn" onclick="checkAnswer()">Submit</button>
+
+    <div class="stats">
+        Level: <span id="level">1</span><br>
+        Score: <span id="score">0</span>
+    </div>
+
+    <div class="gameover" id="gameoverText">
+        ❌ Game Over<br>
+        Final Score: <span id="finalScore"></span><br>
+        <button onclick="restartGame()">Restart</button>
+    </div>
+
+</div>
+
+<script>
+let level=1;
+let score=0;
+let correctAnswer=0;
+let correctCount=0;
+let gameActive=true;
+
+function random(min,max){
+    return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function generateQuestion(){
+    let num1,num2,operator;
+
+    if(level<=3){
+        operator="+";
+        num1=random(1,10);
+        num2=random(1,10);
+    }
+    else if(level<=6){
+        operator="-";
+        num1=random(10,30);
+        num2=random(1,10);
+    }
+    else{
+        operator="*";
+        num1=random(2,level+5);
+        num2=random(2,12);
+    }
+
+    correctAnswer=eval(num1+operator+num2);
+    document.getElementById("question").innerText=
+        num1+" "+operator+" "+num2+" = ?";
+}
+
+function checkAnswer(){
+    if(!gameActive) return;
+
+    let userAnswer=parseInt(document.getElementById("answer").value);
+
+    if(userAnswer===correctAnswer){
+        score+=10;
+        correctCount++;
+
+        if(correctCount%5===0){
+            level++;
+        }
+
+        document.getElementById("score").innerText=score;
+        document.getElementById("level").innerText=level;
+        document.getElementById("answer").value="";
+        generateQuestion();
+
+    }else{
+        endGame();
+    }
+}
+
+function endGame(){
+    gameActive=false;
+    document.getElementById("submitBtn").style.display="none";
+    document.getElementById("gameoverText").style.display="block";
+    document.getElementById("finalScore").innerText=score;
+}
+
+function restartGame(){
+    level=1;
+    score=0;
+    correctCount=0;
+    gameActive=true;
+
+    document.getElementById("score").innerText=score;
+    document.getElementById("level").innerText=level;
+    document.getElementById("answer").value="";
+    document.getElementById("submitBtn").style.display="inline-block";
+    document.getElementById("gameoverText").style.display="none";
+
+    generateQuestion();
+}
+
+generateQuestion();
+</script>
+
+</body>
+</html>

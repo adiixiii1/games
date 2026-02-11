@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenZ Game Hub</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#ff00cc,#3333ff);
+    color:white;
+    text-align:center;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+h1{
+    font-size:40px;
+    margin-bottom:20px;
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow{
+    from{ text-shadow:0 0 10px #fff;}
+    to{ text-shadow:0 0 25px #00ffff;}
+}
+
+.card{
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(15px);
+    padding:30px;
+    border-radius:20px;
+    width:95%;
+    max-width:600px;
+    box-shadow:0 0 20px #000;
+}
+
+input, textarea{
+    padding:10px;
+    width:90%;
+    border:none;
+    border-radius:10px;
+    margin:10px 0;
+    text-align:center;
+    font-size:16px;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:10px;
+    margin:8px;
+    font-size:16px;
+    cursor:pointer;
+    background:#00ffff;
+    color:black;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#ff00cc;
+    color:white;
+    transform:scale(1.1);
+}
+
+.games{
+    display:none;
+    margin-top:20px;
+}
+
+.game-btn{
+    display:block;
+    margin:10px auto;
+    width:80%;
+}
+
+.review-box{
+    margin-top:20px;
+    background:rgba(0,0,0,0.4);
+    padding:15px;
+    border-radius:10px;
+}
+
+.review{
+    background:#111;
+    padding:10px;
+    margin:8px 0;
+    border-radius:8px;
+}
+
+.stars{
+    font-size:22px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 GenZ Game Hub</h1>
+
+<div class="card">
+
+    <div id="register">
+        <h2>Enter Your Nickname</h2>
+        <input type="text" id="nickname" placeholder="Your Cool Nickname">
+        <br>
+        <button onclick="start()">Start Playing</button>
+    </div>
+
+    <div class="games" id="gameMenu">
+        <h2>Welcome <span id="playerName"></span> 🔥</h2>
+
+        <button class="game-btn" onclick="goGame('snake.html')">🐍 Snake Game</button>
+        <button class="game-btn" onclick="goGame('blocks.html')">🧱 Blocks Game</button>
+        <button class="game-btn" onclick="goGame('tictactoe.html')">❌ Tic Tac Toe</button>
+        <button class="game-btn" onclick="goGame('memory.html')">🧠 Memory Match</button>
+        <button class="game-btn" onclick="goGame('math.html')">🧮 Math Puzzle</button>
+        <button class="game-btn" onclick="goGame('car.html')">🚗 Car Game</button>
+
+        <!-- Review Section -->
+        <div class="review-box">
+            <h3>⭐ Rate & Review</h3>
+
+            <div class="stars">
+                <span onclick="setRating(1)">⭐</span>
+                <span onclick="setRating(2)">⭐</span>
+                <span onclick="setRating(3)">⭐</span>
+                <span onclick="setRating(4)">⭐</span>
+                <span onclick="setRating(5)">⭐</span>
+            </div>
+
+            <textarea id="reviewText" placeholder="Write your review... 😊🔥"></textarea>
+            <button onclick="submitReview()">Submit Review</button>
+
+            <h4>🌍 Player Reviews</h4>
+            <div id="reviewsList"></div>
+        </div>
+
+        <button onclick="logout()">Logout</button>
+    </div>
+
+</div>
+
+<script>
+let currentRating=0;
+
+function start(){
+    let name=document.getElementById("nickname").value;
+    if(name===""){
+        alert("Enter Nickname First!");
+        return;
+    }
+    localStorage.setItem("player",name);
+    showMenu(name);
+}
+
+function showMenu(name){
+    document.getElementById("register").style.display="none";
+    document.getElementById("gameMenu").style.display="block";
+    document.getElementById("playerName").innerText=name;
+    loadReviews();
+}
+
+function logout(){
+    localStorage.removeItem("player");
+    location.reload();
+}
+
+function goGame(page){
+    window.location.href=page;
+}
+
+window.onload=function(){
+    let saved=localStorage.getItem("player");
+    if(saved) showMenu(saved);
+};
+
+function setRating(stars){
+    currentRating=stars;
+}
+
+function submitReview(){
+    let text=document.getElementById("reviewText").value;
+    let user=localStorage.getItem("player");
+
+    if(text==="" || currentRating===0) return;
+
+    let reviews=JSON.parse(localStorage.getItem("reviews")) || [];
+    reviews.push({
+        user:user,
+        rating:currentRating,
+        text:text
+    });
+
+    localStorage.setItem("reviews",JSON.stringify(reviews));
+    document.getElementById("reviewText").value="";
+    currentRating=0;
+    loadReviews();
+}
+
+function loadReviews(){
+    let reviews=JSON.parse(localStorage.getItem("reviews")) || [];
+    let container=document.getElementById("reviewsList");
+    container.innerHTML="";
+
+    reviews.slice().reverse().forEach(r=>{
+        container.innerHTML+=`
+            <div class="review">
+                <b>${r.user}</b> - ${"⭐".repeat(r.rating)}<br>
+                ${r.text}
+            </div>
+        `;
+    });
+}
+</script>
+
+</body>
+</html>

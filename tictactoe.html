@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+
+<style>
+body{
+    margin:0;
+    background:linear-gradient(135deg,#ff512f,#dd2476);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    height:100vh;
+    color:white;
+    font-family:sans-serif;
+}
+
+.board{
+    display:grid;
+    grid-template-columns:repeat(3,100px);
+    grid-template-rows:repeat(3,100px);
+    gap:5px;
+    margin:15px 0;
+}
+
+.cell{
+    background:black;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:40px;
+    cursor:pointer;
+    border-radius:10px;
+}
+
+input{
+    padding:5px;
+    margin:5px;
+    border-radius:5px;
+    border:none;
+    text-align:center;
+}
+
+button{
+    padding:6px 12px;
+    margin:5px;
+    border:none;
+    border-radius:6px;
+    background:cyan;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h2>❌ Tic Tac Toe ⭕</h2>
+
+<div>
+    <input type="text" id="player1" placeholder="Player 1 Name">
+    <input type="text" id="player2" placeholder="Player 2 Name">
+    <button onclick="startGame()">Start Game</button>
+</div>
+
+<div id="gameArea" style="display:none;">
+
+    <div id="turnInfo"></div>
+
+    <div class="board" id="board"></div>
+
+    <div>
+        <span id="score1">0</span> - <span id="name1"></span> |
+        <span id="score2">0</span> - <span id="name2"></span>
+    </div>
+
+    <button onclick="resetBoard()">Reset</button>
+    <button onclick="toggleMode()">Mode: <span id="mode">2 Player</span></button>
+</div>
+
+<script>
+let board=["","","","","","","","",""];
+let currentPlayer="X";
+let gameActive=false;
+let score1=0;
+let score2=0;
+let vsAI=false;
+let name1="";
+let name2="";
+
+const boardElement=document.getElementById("board");
+
+function startGame(){
+    name1=document.getElementById("player1").value || "Player 1";
+    name2=document.getElementById("player2").value || "Player 2";
+
+    document.getElementById("name1").innerText=name1;
+    document.getElementById("name2").innerText=name2;
+
+    document.getElementById("gameArea").style.display="block";
+    gameActive=true;
+    createBoard();
+    updateTurn();
+}
+
+function createBoard(){
+    boardElement.innerHTML="";
+    for(let i=0;i<9;i++){
+        let cell=document.createElement("div");
+        cell.classList.add("cell");
+        cell.setAttribute("data-index",i);
+        cell.addEventListener("click",handleClick);
+        boardElement.appendChild(cell);
+    }
+}
+
+function handleClick(e){
+    let index=e.target.getAttribute("data-index");
+    if(board[index]!=="" || !gameActive) return;
+
+    makeMove(index);
+
+    if(vsAI && currentPlayer==="O" && gameActive){
+        setTimeout(aiMove,400);
+    }
+}
+
+function makeMove(index){
+    board[index]=currentPlayer;
+    document.querySelectorAll(".cell")[index].innerText=currentPlayer;
+
+    if(checkWinner()){
+        if(currentPlayer==="X"){
+            score1++;
+            document.getElementById("score1").innerText=

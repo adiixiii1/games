@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Car Game</title>
+
+<style>
+body{
+    margin:0;
+    background:black;
+    color:white;
+    font-family:sans-serif;
+    text-align:center;
+}
+
+#menu{
+    padding:20px;
+}
+
+select, button{
+    padding:8px;
+    margin:8px;
+    border-radius:8px;
+    border:none;
+}
+
+canvas{
+    background:#222;
+    display:none;
+    margin:auto;
+    border:2px solid white;
+}
+
+#gameOver{
+    display:none;
+    font-size:22px;
+    margin-top:10px;
+}
+.controls{
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+    <h2>🚗 Advanced Drive Game</h2>
+
+    Vehicle:
+    <select id="vehicle">
+        <option value="car">Car</option>
+        <option value="bike">Bike</option>
+        <option value="bus">Bus</option>
+        <option value="truck">truck</option>
+
+    </select>
+
+    Map:
+    <select id="map">
+        <option value="city">City</option>
+        <option value="desert">Desert</option>
+        <option value="night">Night</option>
+    </select>
+
+    <br>
+    <button onclick="startGame()">Start Game</button>
+</div>
+
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<div id="gameOver">
+    Game Over<br>
+    Score: <span id="finalScore"></span><br>
+    <button onclick="restart()">Restart</button>
+</div>
+
+<div class="controls">
+    <button onclick="moveLeft()">⬅</button>
+    <button onclick="accelerate()">⬆ Speed</button>
+    <button onclick="brake()">⬇ Brake</button>
+    <button onclick="moveRight()">➡</button>
+</div>
+
+<script>
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+
+let player;
+let obstacles=[];
+let speed=4;
+let maxSpeed=10;
+let score=0;
+let gameActive=false;
+let drift=0;
+
+function startGame(){
+    document.getElementById("menu").style.display="none";
+    canvas.style.display="block";
+
+    let vehicle=document.getElementById("vehicle").value;
+    let map=document.getElementById("map").value;
+
+    player={
+        x:180,
+        y:500,
+        width: vehicle==="bus"?60: vehicle==="bike"?30:40,
+        height: vehicle==="bus"?100: vehicle==="bike"?60:80,
+        color: vehicle==="bus"?"orange":vehicle==="bike"?"cyan":"red"
+    };
+
+    setMap(map);
+    obstacles=[];
+    score=0;
+    speed=4;
+    gameActive=true;
+    requestAnimationFrame(update);
+}
+
+function setMap(map){
+    if(map==="city") canvas.style.background="#444";
+    if(map==="desert") canvas.style.background="#c2b280";
+    if(map==="night") canvas.style.background="#000033";
+}
+
+function createObstacle(){
+    let width=40;
+    let x=Math.random()*(canvas.width-width);
+    obstacles.push({x:x,y:-80,width:width,height:80});
+}
+
+function update(){
+    if(!gameActive) return;
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // Road lines
+    ctx.fillStyle="white";
+    for(let i=0;i<canvas.height;i+=40){
+        ctx.fillRect(195,i+((Date.now()/5)%40),10,20);
+    }
+
+    // Player
+    ctx.fillStyle=player.color;
+    ctx.fillRect(player.x+drift,player.y,player.width,player.height);
+
+    // Obstacles
+    ctx.fillStyle="yellow";
+    obstacles.forEach((obs,index)=>{
+        obs.y+=speed;
+        ctx.fillRect(obs.x,obs.y,obs.width,obs.height);
+
+        if(
+            player.x < obs.x+obs.width &&
+            player.x+player.width > obs.x &&
+            player.y < obs.y+obs.height &&
+            player.y+player.height > obs.y
+        ){
+            endGame();
+        }
+
+        if(obs.y>canvas.height){
+            obstacles.splice(index,1);
+            score+=10;
+        }
+    });
+
+    if(Math.random()<0.02) createObstacle();
+
+    score+=0.05*speed;
+    ctx.fillStyle="white";
+    ctx.fillText("Score: "+Math.floor(score),10,20);
+    ctx.fillText("Speed: "+speed,10,40);
+
+    drift*=0.9;
+
+    requestAnimationFrame(update);
+}
+
+function moveLeft(){
+    player.x-=20;
+    drift=-5;
+    if(player.x<0) player.x=0;
+}
+
+function moveRight(){
+    player.x+=20;
+    drift=5;
+    if(player.x+player.width>canvas.width)
+        player.x=canvas.width-player.width;
+}
+
+function accelerate(){
+    if(speed<maxSpeed) speed+=1;
+}
+
+function brake(){
+    if(speed>2) speed-=1;
+}
+
+document.addEventListener("keydown",e=>{
+    if(e.key==="ArrowLeft") moveLeft();
+    if(e.key==="ArrowRight") moveRight();
+    if(e.key==="ArrowUp") accelerate();
+    if(e.key==="ArrowDown") brake();
+});
+
+function endGame(){
+    gameActive=false;
+    document.getElementById("finalScore").innerText=Math.floor(score);
+    document.getElementById("gameOver").style.display="block";
+}
+
+function restart(){
+    location.reload();
+}
+</script>
+
+</body>
+</html>
